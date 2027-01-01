@@ -1,0 +1,19 @@
+{
+  "key_id": "ed25519-2482a0323ac3ac29",
+  "payload": {
+    "schema": 1,
+    "purpose": "release",
+    "product": "speaking-audio-maker",
+    "major": 1,
+    "version": "1.0.0",
+    "channel": "stable",
+    "published_at": "2027-01-01T14:47:36Z",
+    "notes": "v1.0.0 免费开源正式版：完全免费开源（GPL-3.0）、本机离线合成、内置上一季 588 题雅思参考题库、支持 UTF-8/GBK/UTF-16 自动识别、带范例 AI 格式整理提示词、Part/话题筛选、3 秒声线试听、通勤/考场/慢速练习预设、读音一键同步全题、一键保存到电脑文件夹、增强离线播放器及可选 NVIDIA CUDA GPU 自动加速回退。",
+    "installer": {
+      "url": "https://github.com/DiveIntoPresent/speaking-walkman/releases/download/v1.0.0/SpeakingAudioMaker-1.0.0-Setup.exe",
+      "sha256": "bb340043a8be1144a879c489b41098fc2bfdf0258cd800d1682d1b0a61974fc3",
+      "size": 366975217
+    }
+  },
+  "signature": "e3nc5N6LiUtnZSavmkhMHbvnO9bH6RpgJYVj3ZWAW4_q4yebxvZEclZFWvf4BKJgd9TKY1xDUMjeZCYJcL6TBA"
+}
