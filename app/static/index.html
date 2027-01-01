@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>口语随身听制作器</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/source-editor.js" defer></script>
+  <script src="/static/format-repair.js" defer></script>
+  <script src="/static/search.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="#" aria-label="口语随身听制作器首页"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>口语随身听<span class="brand-sub">制作器 · 本地离线</span></span></a>
+    <div class="header-meta"><span class="local-pill"><span class="status-dot"></span> 本机处理</span><span id="editionBadge" class="edition-pill">连接中</span><button id="shutdownButton" class="quiet-button" title="停止本机服务">退出软件</button></div>
+  </header>
+
+  <main class="workspace">
+    <aside class="project-rail">
+      <div class="rail-heading"><span class="eyebrow">你的工作台</span><button id="newProjectButton" class="icon-button" aria-label="新建项目" title="新建项目">＋</button></div>
+      <div id="projectList" class="project-list" aria-label="已保存的项目"><p class="muted small">正在读取项目…</p></div>
+      <div id="projectCleanupList" class="project-cleanup-list" aria-live="polite"></div>
+      <div class="rail-note"><span class="mini-wave" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><strong>你的内容，只在你的电脑</strong><p>无需账号，不传云端。导入、合成、导出均在本机离线完成。</p></div>
+      <div class="rail-actions">
+        <button id="supportButton" class="text-button rail-help support-cta">免费开源 · 支持作者</button>
+        <button id="updatesButton" class="text-button rail-help">版本与更新 <span id="updateBadge" class="update-dot hidden" aria-hidden="true"></span></button>
+        <button id="helpButton" class="text-button rail-help">格式与使用说明 ↗</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <section class="page-heading"><div><span class="eyebrow">在本机制作英语练习录音</span><h1>制作口语随身听<span class="heading-dot">.</span></h1><p>载入 TXT → 检查并选择题目 → 生成带同步字幕的离线随身听。</p></div><span class="headphone-art" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span></section>
+      <div id="globalMessage" class="notice hidden" role="status" aria-live="polite"></div>
+
+      <div class="studio-grid">
+        <div class="content-column">
+          <section class="panel source-panel" aria-labelledby="sourceHeading">
+            <div class="panel-heading"><h2 id="sourceHeading"><span class="step-number">01</span> 载入 TXT</h2><button id="toggleSourceButton" class="text-button hidden" type="button">收起原文</button></div>
+            <div id="sourceCollapsedBar" class="source-collapsed-bar hidden"><div class="source-collapsed-info"><strong id="sourceCollapsedTitle">已载入题库</strong><span id="sourceCollapsedMeta" class="small muted"></span></div><button id="expandSourceButton" class="button secondary small-button" type="button">编辑原文 / 换题库</button></div>
+            <div id="sourceEditorBody">
+              <div class="bank-panel"><label for="bankSelect" class="field-label">内置雅思题库 <span class="muted">上一季参考 · 新题陆续更新</span></label><select id="bankSelect" class="text-input" disabled><option value="">正在读取题库…</option></select><p id="bankInfo" class="small muted">当前内置为上一季（2026年9–12月）参考题库，后续新题季稳定后会陆续更新；也可随时导入自己的 TXT。</p><div class="button-row"><button id="useBankButton" class="button secondary small-button" type="button" disabled>使用题库</button><button id="downloadBankButton" class="text-button" type="button" disabled>下载 TXT ↓</button></div></div>
+              <label for="projectName" class="field-label">项目名称</label><input id="projectName" class="text-input" maxlength="80" value="我的口语练习" placeholder="例如：雅思口语 · 家乡与旅行">
+              <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="选择或拖入 UTF-8 或 GBK TXT 文件"><span class="file-symbol" aria-hidden="true">TXT</span><div><strong>拖入 TXT 文件，或点击选择</strong><p>支持 UTF-8 / GBK / UTF-16 · 也可以直接粘贴到下方</p></div><input type="file" id="fileInput" accept=".txt,text/plain" hidden></div>
+              <div class="field-label label-row"><label for="sourceText">问答内容</label><div class="source-actions"><button id="exampleButton" class="text-button" type="button" disabled>试试示例</button><button id="formatHelperButton" class="text-button" type="button">格式整理提示词</button><button id="templateButton" class="text-button" type="button" disabled>下载 TXT 模板 ↓</button><button id="downloadCurrentButton" class="text-button" type="button">下载当前 TXT ↓</button></div></div>
+              <div class="source-editor-shell"><div id="sourceGutter" class="source-gutter" aria-hidden="true"></div><textarea id="sourceText" class="source-editor" spellcheck="false" aria-describedby="sourceStatus" placeholder="Q: Where is your hometown?&#10;A: My hometown is a quiet coastal city.&#10;&#10;Q: Do you like your hometown?"></textarea></div><div id="sourceMirror" aria-hidden="true"></div>
+              <div class="source-footer"><span id="sourceStatus" class="small muted">每题用 Q: 标注问题；A: 可留空或省略。无答案时只朗读问题和提示点。</span><div class="button-row"><button id="previewButton" class="button secondary">检查格式</button><button id="saveButton" class="button primary">保存并预览 <span aria-hidden="true">→</span></button></div></div>
+              <div id="issuesList" class="issues-list hidden" aria-live="polite"></div>
+              <details id="questionOnlySummary" class="question-only-summary hidden"><summary id="questionOnlyHeading">没有答案的题目</summary><div id="questionOnlyList" class="question-only-list"></div><div id="questionOnlyPager" class="question-pager hidden"><button id="previousSummaryButton" class="button secondary small-button" type="button">上一组</button><span id="questionOnlyPageInfo" class="small muted"></span><button id="nextSummaryButton" class="button secondary small-button" type="button">下一组</button></div></details>
+            </div>
+          </section>
+
+          <section class="panel questions-panel" aria-labelledby="questionsHeading">
+            <div class="panel-heading"><h2 id="questionsHeading"><span class="step-number">02</span> 检查与试听 <span id="questionCount" class="count-pill">0 题</span></h2><label class="select-all"><input id="selectAll" type="checkbox"> 选择当前结果</label></div>
+            <div id="questionSearchBar" class="question-search-bar hidden"><label class="sr-only" for="questionSearch">搜索题目、答案、提示点或话题</label><input id="questionSearch" type="search" class="text-input" autocomplete="off" placeholder="搜索问题、答案、话题，或输入 #18"><button id="clearQuestionSearch" type="button" class="button secondary small-button">清除</button><span id="questionSearchCount" class="small" role="status" aria-live="polite"></span><span id="outsideSelectionCount" class="small muted"></span></div>
+            <div id="questionToolbar" class="question-toolbar hidden">
+              <div id="partFilterPills" class="part-pills" role="group" aria-label="按 Part 筛选"><button type="button" class="part-pill active" data-value="all" aria-pressed="true">全部</button><button type="button" class="part-pill" data-value="1" aria-pressed="false">Part 1</button><button type="button" class="part-pill" data-value="2" aria-pressed="false">Part 2</button><button type="button" class="part-pill" data-value="3" aria-pressed="false">Part 3</button><button type="button" class="part-pill" data-value="none" aria-pressed="false">未分类</button></div>
+              <div class="toolbar-selects">
+                <label for="questionFilter" class="small muted">查看</label><select id="questionFilter" class="text-input compact-input"><option value="all">全部题目</option><option value="pending">纯问题（无答案）</option><option value="selected">本次所选</option></select>
+                <label for="topicFilter" class="small muted">话题</label><select id="topicFilter" class="text-input compact-input topic-select"><option value="">全部话题</option></select>
+                <span id="answerStatus" class="small muted"></span>
+              </div>
+            </div>
+            <div id="emptyPreview" class="empty-state"><div class="empty-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h2M6 8v8M10 5v14M14 9v6M18 7v10M22 12h-2"/></svg></div><strong>你的问答，会出现在这里</strong><p>先载入内置雅思题库、试试示例，或拖入自己的 TXT。</p><div class="empty-actions"><button id="emptyUseBankButton" type="button" class="button primary small-button">使用内置题库</button><button id="emptyExampleButton" type="button" class="button secondary small-button">试试三题示例</button><button id="emptyUploadButton" type="button" class="button secondary small-button">选择本地 TXT</button></div></div>
+            <div id="questionList" class="question-list"></div>
+            <div id="questionPager" class="question-pager hidden"><button id="previousPageButton" class="button secondary small-button" type="button">上一页</button><span id="questionPageInfo" class="small muted"></span><button id="nextPageButton" class="button secondary small-button" type="button">下一页</button></div>
+          </section>
+        </div>
+
+        <aside class="controls-column">
+          <section class="panel voice-panel" aria-labelledby="voiceHeading"><div class="panel-heading"><h2 id="voiceHeading"><span class="step-number">03</span> 选择声音</h2></div>
+            <p id="recordingNote" class="small muted">按每题内容自动朗读；有答案读问答，无答案只读问题和提示点。</p>
+            <div id="practicePresets" class="preset-row" role="group" aria-label="快捷练习预设"><button type="button" class="preset-chip" data-value="commute" title="1.0× 语速，问答停顿 1 秒，无额外作答等待">通勤磨耳朵</button><button type="button" class="preset-chip" data-value="exam" title="1.0× 语速，问答停顿 3 秒，纯问题作答时间 15/120/30 秒">考场自测</button><button type="button" class="preset-chip" data-value="slow" title="0.9× 稍慢语速，问答停顿 3 秒，适合精听跟读">慢速精听</button></div>
+            <label class="field-label" for="questionVoice">提问声音</label><div class="voice-select-row"><select id="questionVoice" class="text-input"><option value="af_heart">Heart · 美式女声</option><option value="am_michael">Michael · 美式男声</option></select><button id="previewQuestionVoice" type="button" class="button secondary small-button voice-sample-btn" title="试听提问声音示例">试听</button></div>
+            <div id="answerVoiceField"><label class="field-label" for="answerVoice">回答声音</label><div class="voice-select-row"><select id="answerVoice" class="text-input"><option value="am_michael">Michael · 美式男声</option><option value="af_heart">Heart · 美式女声</option></select><button id="previewAnswerVoice" type="button" class="button secondary small-button voice-sample-btn" title="试听回答声音示例">试听</button></div></div>
+            <audio id="voiceSampleAudio" class="hidden" preload="none"></audio>
+            <fieldset class="segmented-field"><legend class="field-label">朗读速度</legend><div class="segmented" id="speedOptions"><button type="button" data-value="0.9">稍慢 <small>0.9×</small></button><button type="button" class="active" data-value="1" aria-pressed="true">正常 <small>1.0×</small></button><button type="button" data-value="1.1">稍快 <small>1.1×</small></button></div></fieldset>
+            <fieldset id="pauseField" class="segmented-field" aria-describedby="qaPauseHelp"><legend class="field-label">问答间停顿</legend><p id="qaPauseHelp" class="small muted">用于有答案的题目。</p><div class="segmented" id="pauseOptions"><button type="button" data-value="1" class="active" aria-pressed="true">1 秒</button><button type="button" data-value="3">3 秒</button><button type="button" data-value="5">5 秒</button></div></fieldset>
+            <details id="advancedPauseDetails" class="advanced-pause-details" open><summary><span>纯问题作答时间设置</span><span id="pauseSummaryTag" class="small muted">默认 0 秒</span></summary><fieldset id="unansweredPauseField" class="segmented-field unanswered-pause-field" aria-describedby="unansweredPauseHelp unansweredPauseError"><legend class="field-label sr-only">无答案题目的作答时间</legend><div class="unanswered-pause-grid"><label for="unansweredPausePart1">Part 1<input id="unansweredPausePart1" class="text-input" type="number" min="0" max="600" step="1" value="0" inputmode="numeric" aria-label="Part 1 无答案题目的作答时间（秒）"></label><label for="unansweredPausePart2">Part 2<input id="unansweredPausePart2" class="text-input" type="number" min="0" max="600" step="1" value="0" inputmode="numeric" aria-label="Part 2 无答案题目的作答时间（秒）"></label><label for="unansweredPausePart3">Part 3<input id="unansweredPausePart3" class="text-input" type="number" min="0" max="600" step="1" value="0" inputmode="numeric" aria-label="Part 3 无答案题目的作答时间（秒）"></label><label for="unansweredPauseUnclassified">未分类<input id="unansweredPauseUnclassified" class="text-input" type="number" min="0" max="600" step="1" value="0" inputmode="numeric" aria-label="未分类无答案题目的作答时间（秒）"></label></div><p id="unansweredPauseHelp" class="small muted">用于无答案的题目。单位为秒，可填 0–600 的整数。0 不额外等待，合集仍保留原有 1 秒题间衔接；大于 0 时已包含题间间隔，最后一道也会保留作答时间。</p></fieldset></details>
+            <p id="unansweredPauseError" class="settings-error hidden" role="alert"></p>
+            <div id="modelInfo" class="model-note" role="status">完整精度模型 · CPU 本机生成</div>
+          </section>
+
+          <section class="panel production-panel" aria-labelledby="productionHeading"><div class="panel-heading"><h2 id="productionHeading"><span class="step-number">04</span> 制作录音</h2></div>
+            <div class="usage-title"><strong id="selectionCount">已选 0 题</strong><span id="usageWords" class="muted small">0 词</span></div><div id="quotaTrack" class="quota-track"><span id="quotaFill"></span></div><p id="quotaDescription" class="quota-description">选择题目后开始制作。</p><div id="quotaErrors" class="quota-errors hidden"></div>
+            <fieldset class="export-options" aria-describedby="exportOptionsHelp exportOptionsError"><legend class="field-label">导出录音</legend><label class="export-option"><input id="includeFull" type="checkbox"><span><strong>完整录音</strong><small>全部所选题目导出为一个 MP3。</small></span></label><label class="export-option"><input id="includeSegments" type="checkbox" checked><span><strong>分段录音 <em>推荐</em></strong><small>按字幕长度自动分成多个 MP3。</small></span></label><p id="exportOptionsHelp" class="small muted">分段录音方便在常用音乐软件中显示同步字幕。两项可以同时勾选，只需合成一次语音。</p><p id="exportOptionsError" class="settings-error hidden" role="alert"></p></fieldset>
+            <button id="generateButton" class="button primary generate-button" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg> 开始制作录音</button>
+            <p id="generationNote" class="generation-note">首次生成需要加载模型，随后按实际进度估算用时。关闭窗口可继续后台制作。</p>
+            <div id="jobPanel" class="job-panel hidden" aria-live="polite"><div class="job-top"><strong id="jobStatus">准备中</strong><span id="jobPercent">0%</span></div><progress id="jobProgress" value="0" max="100">0%</progress><p id="jobMessage" class="small muted"></p><p id="jobEstimate" class="small estimate-note" role="status"></p><div class="button-row"><button id="cancelButton" class="button secondary small-button hidden">取消任务</button><button id="resumeButton" class="button secondary small-button hidden">继续任务</button></div></div>
+            <div id="exportPanel" class="export-panel hidden"><strong>带上录音，随时练习</strong><p>包含所选录音、逐题 MP3、同步字幕 LRC、文字 TXT 和离线播放目录。</p><p id="exportStaleStatus" class="small export-warning hidden" role="status"></p><p id="embeddedSubtitlesStatus" class="small muted hidden" role="status"></p><a id="exportLink" class="button download-button" download>下载成品 ZIP <span aria-hidden="true">↓</span></a><button id="saveExportFolderButton" type="button" class="button secondary folder-export-button hidden">保存到电脑文件夹（免解压）</button><div id="exportFiles" class="export-files"></div><details id="phoneGuideDetails" class="phone-guide"><summary>30 秒传到手机听同步字幕</summary><ol><li><strong>iPhone 网易云云盘</strong>：将分段 MP3 上传到网易云音乐盘，播放时点封面即可查看同步滚动字幕（已内嵌 ID3 字幕）。</li><li><strong>安卓 / 本地音乐软件</strong>：把分段 MP3 和同名 LRC 放到同一文件夹，用系统音乐、椒盐音乐、Poweramp 等播放即可。</li><li><strong>电脑直接离线听</strong>：点击上方「播放目录 ↗」或把成品保存到文件夹后双击 <code>index.html</code>，支持倍速、后退 5 秒、单题循环和盲听。</li></ol></details></div>
+          </section>
+          <p class="ai-note">AI 合成学习音频<br>合成发音不代表你的真实口语表现。</p>
+        </aside>
+      </div>
+      <footer class="workspace-footer"><span>口语随身听制作器</span><span>练习，按照自己的节奏来。</span></footer>
+    </div>
+  </main>
+
+  <dialog id="editDialog" class="edit-dialog"><form id="editForm"><div class="dialog-heading"><div><span class="eyebrow">逐题调整</span><h2 id="editHeading">编辑问答</h2></div><button type="button" id="closeEditButton" class="icon-button" aria-label="关闭编辑">×</button></div><div class="edit-meta"><label class="field-label">话题<input id="editTopic" class="text-input"></label><label class="field-label">Part<select id="editPart" class="text-input"><option value="">未分类</option><option value="1">Part 1</option><option value="2">Part 2</option><option value="3">Part 3</option></select></label></div><label class="field-label" for="editQuestion">英文问题</label><textarea id="editQuestion" class="text-input edit-text" rows="3" required></textarea><label class="field-label" for="editCues">提示点 <span class="muted">（可选，每行一个）</span></label><textarea id="editCues" class="text-input edit-text" rows="3"></textarea><label class="field-label" for="editAnswer">英文答案 <span class="muted">（可留空，只朗读问题）</span></label><textarea id="editAnswer" class="text-input edit-text" rows="7" placeholder="可留空，自动只朗读问题；也可稍后填写答案"></textarea><details id="pronunciationDetails" class="pronunciation-details"><summary>读音调整 <span class="muted">仅影响合成，不改字幕</span></summary><p class="small muted">分别填写原文和希望的读法。例如原文填 Qingdao，希望这样读填 Ching dow，仅为英文拟音示例。分别试听两侧，再更新本题确认整句效果；也可一键同步到本项目中包含该词的全部题目。</p><div class="pronunciation-toolbar"><label class="field-label" for="previewVoiceRole">试听声线</label><select id="previewVoiceRole" class="text-input compact-input"><option value="answer">当前回答声线</option><option value="question">当前提问声线</option></select></div><div id="pronunciationRows" class="pronunciation-rows"></div><button id="addPronunciationButton" type="button" class="text-button">＋ 添加读音调整</button><p class="small muted">单词试听每侧最多 20 词、200 字符；单词单独朗读与放入句子可能略有差别。</p><p id="pronunciationPreviewStatus" class="small preview-status" role="status" aria-live="polite"></p><audio id="pronunciationPreviewAudio" class="hidden" controls preload="none"></audio><button id="cancelPronunciationPreview" type="button" class="text-button hidden">取消试听</button></details><div id="editError" class="notice error hidden" role="alert"></div><div class="dialog-footer"><span id="editCounts" class="small muted"></span><div class="button-row"><button type="button" id="cancelEditButton" class="button secondary">取消</button><button type="submit" id="submitEditButton" class="button secondary">仅保存</button><button type="button" id="saveAndGenerateButton" class="button primary">保存并更新录音</button></div></div></form></dialog>
+
+  <dialog id="helpDialog" class="help-dialog"><div class="dialog-heading"><h2>几分钟，开始制作</h2><button id="closeHelpButton" class="icon-button" aria-label="关闭说明">×</button></div><ol class="help-steps"><li><strong>整理问答</strong><p>载入内置题库，或导入自己的 TXT（支持 UTF-8、GBK、UTF-16 自动识别）。每题从行首 Q: 开始，问题正文必填；有答案时用 A: 标注，A: 可以留空或省略。</p></li><li><strong>检查预览</strong><p>保存后检查内容、按 Part / 话题筛选或搜索选择题目。有格式问题会打开修错弹窗。Topic: 标注话题，Part: 标注类型，Cues: 下每行一个提示点。</p></li><li><strong>制作与试听</strong><p>有答案自动朗读问答，无答案只朗读问题和提示点，同一份 TXT 可以混合。可先试听声线、选用练习预设再制作，发音不满意时可调整读音并同步全题。</p></li><li><strong>导出随身听</strong><p>可勾选完整录音、分段录音或两者。分段按完整问答切开，普通分段的全部内嵌字幕不超过 9,500 字符；单题过长会单独输出并提示。MP3 内嵌同步字幕，可在支持该格式的播放器歌词页查看。也提供独立 LRC、TXT 和离线播放目录；下载 ZIP 解压或直接保存到电脑文件夹后，打开 index.html 即可播放。</p><p>9,500 字符样片已在 iPhone 网易云云盘测试可用。不同播放器、设备及版本的兼容性可能不同。</p></li></ol><div id="helpFreeBox" class="help-trial"><strong>免费开源说明</strong><p>当前版本遵循 GPL-3.0 协议完全免费开源，所有完整功能均已开放（每项目最多 1000 题），无需注册、无需联网，音频全部在你的电脑本机合成。</p></div><p class="small muted">模型与音频均在本机。音质请以试听为准；字幕为合成片段级同步，不是逐词卡拉 OK。</p></dialog>
+
+  <dialog id="formatPromptDialog" class="help-dialog" aria-labelledby="formatPromptHeading"><div class="dialog-heading"><div><span class="eyebrow">整理自定义题库</span><h2 id="formatPromptHeading">标准 TXT 格式整理提示词</h2></div><button id="closeFormatPromptButton" class="icon-button" aria-label="关闭提示词">×</button></div><p class="small muted">如果你手里有最新季题库、PDF、Word 或零散笔记，把下面这段含示例的提示词连同原始资料一起发给任意大语言模型（DeepSeek、ChatGPT、豆包等），整理成标准 TXT 后直接粘贴回来即可。</p><textarea id="formatPromptText" class="text-input edit-text format-prompt-box" rows="16" readonly>请将我随后提供的英语口语资料整理为标准纯文本 TXT，供离线语音朗读软件直接导入。请严格遵守以下规则与示例：
+
+【格式规则】
+1. 只能使用这 5 个英文行首标签：Topic:、Part:、Q:、Cues:、A:（冒号用英文半角）。
+2. Topic: 标注话题名称（中英文均可）；Part: 仅填 1、2 或 3（不明确可省略）。Topic 和 Part 会持续作用于后续题目，直到下一次出现新标签。
+3. 每道题必须以单独一行 Q: 开头，后面直接写英文问题正文。
+4. Part 2 提示卡在 Q: 下方另起一行写 Cues:，每条提示点以 "- " 开头。
+5. 英文参考答案以单独一行 A: 开头（可多段落）；如果原资料没有答案，请省略 A: 行或只写空 A:，不要编造答案。
+6. Q:、Cues:、A: 的正文中必须只保留纯英文，删除中文翻译、音标、题号、星号加粗（**）和表情符号。
+
+【严禁出现的错误写法】
+- 禁止写 Q1: / Question 1: / **Q:** / - Q: / Answer: / Part 2:
+- 禁止输出开场白、结束语或 ``` 代码块围栏，请直接输出纯文本结果。
+
+【正确输出示例】
+Topic: Hometown
+Part: 1
+
+Q: Where is your hometown?
+A: My hometown is a quiet coastal city in eastern China.
+
+Q: Do you plan to live there in the future?
+
+Topic: An enjoyable day trip
+Part: 2
+
+Q: Describe a day trip you enjoyed.
+Cues:
+- Where you went
+- Who you went with
+- What you did there
+- And explain why you enjoyed the trip
+A: Last spring, I visited a forest park with a close friend. We took an early bus and spent the afternoon walking beside a lake.
+
+Part: 3
+
+Q: Why do some people prefer short trips to long holidays?
+A: Short trips cost less time and money while still offering a welcome break from daily routine.
+
+以下是需要整理的原始口语资料，请直接输出整理后的纯文本：
+【请在这里粘贴你的原始题库或笔记】</textarea><p id="formatPromptStatus" class="small muted" role="status"></p><div class="button-row confirm-actions"><button id="copyFormatPromptButton" type="button" class="button primary">复制提示词</button></div></dialog>
+
+  <dialog id="supportDialog" class="help-dialog" aria-labelledby="supportHeading"><div class="dialog-heading"><div><span class="eyebrow">免费开源 · 本机离线</span><h2 id="supportHeading">免费开源 · 支持作者</h2></div><button id="closeSupportButton" class="icon-button" aria-label="关闭支持弹窗">×</button></div><p class="small">「口语随身听制作器」基于 <strong>GPL-3.0</strong> 免费开源发布，全部制作与导出功能均已完整开放，无需注册、不收集题库与录音。</p><div id="supportQrSection" class="support-qr-section hidden"><p class="small support-qr-title">如果觉得好用，欢迎随缘请作者喝杯咖啡（纯属自愿）</p><div id="supportQrGrid" class="support-qr-grid"></div></div><div class="support-links"><a id="supportTipLink" class="button primary hidden" target="_blank" rel="noopener">请作者喝杯咖啡（在线支持） ↗</a><a id="supportBundlesLink" class="button secondary hidden" target="_blank" rel="noopener">Mac / iPad / 手机成品音频包 ↗</a><a id="supportAuthorLink" class="button secondary hidden" target="_blank" rel="noopener">关注作者主页 · 获取新工具动态 ↗</a><a id="supportRepoLink" class="button secondary hidden" target="_blank" rel="noopener">GitHub 开源仓库 · 点 Star / 提建议 ↗</a></div><p id="supportLinksEmpty" class="small muted hidden">更多外链与成品包入口正在整理中，欢迎先尽情免费使用本软件。</p><div class="support-note-box"><strong>下一步计划</strong><p id="supportNextAppNote" class="small muted">作者正在筹备下一款更通用的 AI 学习工具，欢迎关注后续动态。</p></div></dialog>
+
+  <dialog id="confirmDialog" class="confirm-dialog" aria-labelledby="confirmHeading" aria-describedby="confirmText"><div class="dialog-heading"><h2 id="confirmHeading">确认操作</h2></div><p id="confirmText"></p><div class="button-row confirm-actions"><button id="confirmCancelButton" type="button" class="button secondary">取消</button><button id="confirmAcceptButton" type="button" class="button primary">继续</button></div></dialog>
+  <dialog id="exitDialog" class="confirm-dialog" aria-labelledby="exitHeading" aria-describedby="exitText"><div class="dialog-heading"><h2 id="exitHeading">退出软件</h2><button id="closeExitButton" class="icon-button" aria-label="返回编辑">×</button></div><p id="exitText"></p><p id="exitStatus" class="small" role="status"></p><div class="button-row confirm-actions"><button id="cancelExitButton" type="button" class="button secondary">返回编辑</button><button id="acceptExitButton" type="button" class="button primary">放弃修改并退出</button></div></dialog>
+  <dialog id="repairDialog" class="repair-dialog" aria-labelledby="repairHeading"><div class="dialog-heading"><div><span class="eyebrow">TXT 格式修正</span><h2 id="repairHeading">修改格式问题</h2></div><button type="button" id="closeRepairButton" class="icon-button" aria-label="关闭修错">×</button></div><p class="small muted">先选一处，在片段中修改标签或正文，再应用并重新检查整份 TXT。A: 可留空或省略，无答案不会作为格式错误。</p><div class="repair-layout"><nav id="repairList" class="repair-list" aria-label="需要修改的片段"></nav><div class="repair-editor-area"><p id="repairExplanation" class="repair-explanation"></p><details class="repair-context"><summary>上文（只读）</summary><pre id="repairBefore"></pre></details><div class="source-editor-shell"><div id="repairGutter" class="source-gutter" aria-hidden="true"></div><textarea id="repairText" class="source-editor" spellcheck="false" aria-label="可修改的原文片段" aria-describedby="repairStatus"></textarea></div><div id="repairMirror" aria-hidden="true"></div><details class="repair-context"><summary>下文（只读）</summary><pre id="repairAfter"></pre></details></div></div><div class="dialog-footer"><p id="repairStatus" class="small muted" role="status"></p><div class="button-row"><button id="cancelRepairButton" type="button" class="button secondary">返回编辑区</button><button id="applyRepairButton" type="button" class="button primary">应用并重新检查</button></div></div></dialog>
+
+  <dialog id="updatesDialog" class="help-dialog"><div class="dialog-heading"><h2>版本与更新</h2><button id="closeUpdatesButton" class="icon-button" aria-label="关闭更新">×</button></div><p id="versionStatus"></p><label class="select-all"><input id="automaticUpdates" type="checkbox"> 启动后检查更新（最多每天一次）</label><p class="small muted">仅读取公开版本清单，不发送题库、录音或设备信息。更新由你下载并覆盖安装，不会自动中断任务。</p><p id="updatesStatus" role="status"></p><pre id="updateNotes" class="update-notes"></pre><div class="button-row"><button id="checkUpdatesButton" class="button secondary">检查更新</button><a id="updateDownloadLink" class="button primary hidden" target="_blank" rel="noopener">打开下载页</a></div><div class="updates-maintenance"><span class="small muted">从旧版本便携目录升级？</span><button id="migrationButton" class="text-button" type="button">导入旧版数据</button></div></dialog>
+  <dialog id="migrationDialog" class="help-dialog"><div class="dialog-heading"><h2>导入旧版数据</h2><button id="closeMigrationButton" class="icon-button" aria-label="关闭旧版导入">×</button></div><p>先退出旧版软件，再选择旧运行目录中的 <strong>data</strong> 文件夹。将复制项目及录音并修正路径，旧目录完整保留。</p><label for="migrationSource" class="field-label">旧版 data 文件夹</label><div class="button-row"><input id="migrationSource" class="text-input" placeholder="选择或粘贴旧版 data 文件夹路径"><button id="chooseMigrationButton" class="button secondary hidden">选择文件夹</button></div><p class="small muted">相同编号的项目不会被覆盖，原旧版目录保持不变。</p><div id="migrationResult" class="migration-result" role="status"></div><div class="button-row"><button id="previewMigrationButton" class="button secondary">检查旧数据</button><button id="importMigrationButton" class="button primary" disabled>确认复制并导入</button></div></dialog>
+
+</body>
+</html>

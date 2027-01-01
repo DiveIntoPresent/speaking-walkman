@@ -1,0 +1,44 @@
+{
+  "source_title": "2026年9-12月雅思口语题库（大众版）",
+  "source_version": "2026.10.23",
+  "source_sha256": "e32814741f2aec4a05e76da989646017e6d5a277e9ff9457725106684a7fa32f",
+  "banks": [
+    {
+      "id": "ielts-2026-09-12-qa",
+      "title": "2026年9–12月雅思口语 · 参考题库（问答版）",
+      "mode": "qa",
+      "filename": "雅思口语参考题库-2026年9-12月-问答版.txt",
+      "version": "2026.10.23",
+      "question_count": 588,
+      "parts": {
+        "1": 209,
+        "2": 55,
+        "3": 324
+      },
+      "topics": 88,
+      "cue_points": 225,
+      "sha256": "51d390842d27e5245cbbf93fc2bfe049d149fe7be602ece0002f004f56714184",
+      "bytes": 288118,
+      "download_url": "/api/banks/ielts-2026-09-12-qa"
+    },
+    {
+      "id": "ielts-2026-09-12-questions",
+      "title": "2026年9–12月雅思口语 · 参考题库（纯问题版）",
+      "mode": "questions",
+      "filename": "雅思口语参考题库-2026年9-12月-纯问题版.txt",
+      "version": "2026.10.23",
+      "question_count": 588,
+      "parts": {
+        "1": 209,
+        "2": 55,
+        "3": 324
+      },
+      "topics": 88,
+      "cue_points": 225,
+      "sha256": "0f08b36fc1805b81fee63a45e9b1d8519aa695725d3c191d37e8c6c6a6915d52",
+      "bytes": 46193,
+      "download_url": "/api/banks/ielts-2026-09-12-questions"
+    }
+  ],
+  "notice": "当前内置为上一季（2026年9–12月）参考题库，新题季题目稳定后会陆续更新；也随时可导入你自己整理的最新 TXT。参考回答仅供练习思路，请按真实经历修改。"
+}

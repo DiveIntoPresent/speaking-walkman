@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 40 40">
+  <title>Speaking Audio Maker</title>
+  <desc>Existing green waveform brand mark, rotated -5 degrees with transparent safety margins.</desc>
+  <g transform="rotate(-5 20 20)">
+    <rect x="4" y="4" width="32" height="32" rx="11" fill="#22765d"/>
+    <g fill="#ffffff">
+      <rect x="9.5" y="13.5" width="3" height="13" rx="1.5"/>
+      <rect x="15.5" y="8" width="3" height="24" rx="1.5"/>
+      <rect x="21.5" y="10.5" width="3" height="19" rx="1.5"/>
+      <rect x="27.5" y="15" width="3" height="10" rx="1.5"/>
+    </g>
+  </g>
+</svg>

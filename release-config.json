@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "distribution": {
+    "mode": "free_open_source",
+    "repository_url": "https://github.com/DiveIntoPresent/speaking-walkman",
+    "author_url": "",
+    "support_url": "",
+    "bundles_url": "",
+    "next_app_note": "作者正在筹备更通用的跨平台学习随身听，欢迎关注主页获取更新与内测。"
+  },
+  "updates": {
+    "channel": "stable",
+    "manifest_url": "https://diveintopresent.github.io/speaking-walkman/updates.json",
+    "download_page": "https://diveintopresent.github.io/speaking-walkman/tools/speaking-audio-maker/",
+    "trusted_keys": {
+      "ed25519-2482a0323ac3ac29": "XWdK29SVPIJNpTQC4AeTee-SXgrGVW_hFpPvVUuHBCQ"
+    }
+  }
+}

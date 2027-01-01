@@ -1,0 +1,6 @@
+# Keep source checkouts consistent across Windows and other platforms.
+* text=auto eol=lf
+
+# Never normalize document bytes: PDF offsets and DOCX ZIP data must stay intact.
+*.pdf binary
+*.docx binary

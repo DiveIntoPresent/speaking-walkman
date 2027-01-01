@@ -1,0 +1,11 @@
+{
+  "id": "fp32",
+  "filename": "kokoro-fp32.onnx",
+  "sha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+  "source_url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx",
+  "voices_filename": "voices-american.bin",
+  "voices_sha256": "4623e2caa937cab92e5c18e1266832dc4e365d72ca48755f45d944a33c8c1bf6",
+  "voice_arrays_bit_identical": true,
+  "quality_status": "verified",
+  "bytes": 325505369
+}

@@ -1,0 +1,39 @@
+# Local runtimes, generated audio, build products and test artifacts.
+.venv/
+.venv-*/
+venv/
+artifacts/
+data/
+build/
+dist/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Keep reproducible model selection metadata, not downloaded model resources.
+/models/*
+!/models/selected.json
+!/models/MODEL_LICENSE
+
+# Owner-only question-bank validation and listening benchmarks.
+tools/benchmark_models.py
+*_private.py
+
+# Credentials and local configuration.
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+*.dpapi
+*inventory*.sqlite*
+*license-stock*.csv
+/private/
+/website/dist/
